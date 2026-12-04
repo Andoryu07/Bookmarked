@@ -2031,3 +2031,4 @@ body.overlay-top.scrolled-far .topbar { background: var(--bg); border-bottom: 2p
 .diary-row.is-dnf .cover { opacity: 0.7; }
 .dnf-icon svg { color: var(--danger, #e5484d); }
 .log-past { margin-top: 10px; }
+.toread-sum { margin: 0 0 12px; font-size: 0.9rem; }

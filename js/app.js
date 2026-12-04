@@ -15,7 +15,7 @@ const routes = [
   { pattern: /^\/book\/([\w:-]+)$/, tab: 'library', load: () => import('./views/book.js') },
   { pattern: /^\/diary$/, tab: 'diary', load: () => import('./views/diary.js') },
   { pattern: /^\/search$/, tab: 'search', load: () => import('./views/search.js') },
-  { pattern: /^\/toread$/, tab: 'toread' },
+  { pattern: /^\/toread$/, tab: 'toread', load: () => import('./views/toread.js') },
   { pattern: /^\/settings$/, tab: 'settings' },
 ];
 

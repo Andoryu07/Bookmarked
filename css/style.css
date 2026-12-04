@@ -2032,3 +2032,12 @@ body.overlay-top.scrolled-far .topbar { background: var(--bg); border-bottom: 2p
 .dnf-icon svg { color: var(--danger, #e5484d); }
 .log-past { margin-top: 10px; }
 .toread-sum { margin: 0 0 12px; font-size: 0.9rem; }
+
+/* Quotes */
+.quote-list { display: grid; gap: 12px; margin: 4px 0 2px; }
+.quote { margin: 0; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--bg-elev-2); cursor: pointer; }
+.quote blockquote { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.02rem; line-height: 1.5; font-style: italic; }
+.quote figcaption { display: flex; gap: 10px; align-items: baseline; margin-top: 8px; font-size: 0.8rem; }
+.quote-book { color: var(--accent-ink); font-weight: 700; text-decoration: none; }
+.quote-note { margin: 6px 0 0; color: var(--text-dim); font-size: 0.85rem; }
+#qs-list { margin-top: 14px; }

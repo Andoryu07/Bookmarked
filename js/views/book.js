@@ -6,6 +6,7 @@ import { loadBook, applyStatus, STATUSES } from '../books.js';
 import { haptic, pop } from '../motion.js';
 import { progressCardHTML, mountProgressCard, finishBook, abandonBook } from '../components/progress.js';
 import { mountReadsSection } from '../components/log.js';
+import { mountQuotes } from '../components/quotes.js';
 import {
   heroHTML, overviewHTML, clampOverview, shelfButtonsHTML, syncShelfButtons, bindFavorite,
   copyCardHTML, bindCopyCard, reviewCardHTML, bindReview, openMoreMenu, updateHeroRing,
@@ -43,6 +44,7 @@ export async function render(root, id) {
         </section>
         ${reviewCardHTML(book)}
         <div id="reads-anchor"></div>
+        ${book.preview ? '' : '<section class="card" id="quotes-card"></section>'}
         ${copyCardHTML(book)}
       </div>
     </div>`;
@@ -88,6 +90,7 @@ export async function render(root, id) {
 
   mountProgressCard(root, book, rerender);
   mountReadsSection(root, book, rerender);
+  mountQuotes(root, book);
   updatePublic(root, book);
   backgroundRefresh(root, book, rerender);
 

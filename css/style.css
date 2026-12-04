@@ -1437,6 +1437,7 @@ button.tile { width: 100%; padding: 0; border: 0; background: none; color: inher
 .credit-eps svg { width: 12px; height: 12px; }
 .seen-badge { background: var(--accent); }
 .reading-badge { background: var(--seen); color: #fff; }
+.dnf-badge { background: var(--warn); color: #1b1300; }
 .upcoming-badge {
   position: absolute;
   left: 6px; bottom: 6px;

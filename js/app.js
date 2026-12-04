@@ -11,7 +11,7 @@ import { withTransition, tagCover, moveTabIndicator, markLoadedImages } from './
  * Routes without `load` show a placeholder.
  */
 const routes = [
-  { pattern: /^\/library$/, tab: 'library' },
+  { pattern: /^\/library$/, tab: 'library', load: () => import('./views/library.js') },
   { pattern: /^\/book\/([\w:-]+)$/, tab: 'library', load: () => import('./views/book.js') },
   { pattern: /^\/diary$/, tab: 'diary' },
   { pattern: /^\/search$/, tab: 'search', load: () => import('./views/search.js') },

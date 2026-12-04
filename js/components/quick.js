@@ -27,6 +27,7 @@ export function statusBadgeHTML(own) {
   if (own.status === 'read') return `<span class="rec-own seen-badge" title="Read">${icons.check}</span>`;
   if (own.status === 'reading') return `<span class="rec-own reading-badge" title="Reading">${icons.bookOpen}</span>`;
   if (own.status === 'want') return `<span class="rec-own" title="Want to read">${icons.bookmark}</span>`;
+  if (own.status === 'dnf') return `<span class="rec-own dnf-badge" title="Did not finish">${icons.flag}</span>`;
   return '';
 }
 

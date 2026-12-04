@@ -1,8 +1,9 @@
 // App entry point: hash router and view lifecycle.
 
-import { setTopbar, emptyState, icons } from './ui.js';
+import { setTopbar, emptyState, icons, showBanner, toast } from './ui.js';
 import { applyTheme } from './theme.js';
 import { requestPersistence } from './db.js';
+import { runDailyBackup, exportToFile, snoozeReminder } from './backup.js';
 import { withTransition, tagCover, moveTabIndicator, markLoadedImages } from './motion.js';
 
 /**
@@ -21,7 +22,7 @@ const routes = [
   { pattern: /^\/stats$/, tab: 'diary', load: () => import('./views/stats.js') },
   { pattern: /^\/achievements$/, tab: 'diary', load: () => import('./views/achievements.js') },
   { pattern: /^\/toread$/, tab: 'toread', load: () => import('./views/toread.js') },
-  { pattern: /^\/settings$/, tab: 'settings' },
+  { pattern: /^\/settings$/, tab: 'settings', load: () => import('./views/settings.js') },
 ];
 
 /** Hashes of pages one level below the tabs (used for slide direction). */
@@ -165,3 +166,33 @@ window.addEventListener('db-saved', () => {
 window.addEventListener('goal-changed', () => setTimeout(checkAchievements, 300));
 window.addEventListener('achievements-check', () => setTimeout(checkAchievements, 300));
 setTimeout(checkAchievements, 2500);
+
+// ---------- Automatic daily backups ----------
+function backupReminder() {
+  showBanner({
+    icon: icons.shield,
+    title: 'Daily backup',
+    text: 'Save today\'s backup file so your library is safe outside the browser.',
+    actions: [
+      { label: 'Later', run: () => snoozeReminder(12) },
+      {
+        label: 'Save file',
+        primary: true,
+        run: async () => {
+          try {
+            await exportToFile();
+            toast('Backup saved');
+          } catch (err) {
+            if (err.name === 'AbortError') return false;
+            toast(`Backup failed: ${err.message}`);
+          }
+          return true;
+        },
+      },
+    ],
+  });
+}
+const dailyBackup = () => runDailyBackup({ onReminder: backupReminder });
+setTimeout(dailyBackup, 1500);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dailyBackup(); });
+setInterval(dailyBackup, 60 * 60 * 1000);

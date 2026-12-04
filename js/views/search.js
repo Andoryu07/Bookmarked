@@ -6,6 +6,7 @@ import { qaButtonsHTML, bindQuickActions } from '../components/quick.js';
 import { coverHTML } from '../components/cover.js';
 import { newBook, bookHref, inLibrary, authorNames, STATUSES } from '../books.js';
 import * as db from '../db.js';
+import { scanButtonHTML, bindScanButton } from '../components/scanner.js';
 
 const STATE_KEY = 'search-state';
 
@@ -28,6 +29,7 @@ export async function render(root) {
         ${icons.search}
         <input id="q" type="search" placeholder="Title, author or ISBN…" autocomplete="off" enterkeyhint="search">
       </div>
+      ${scanButtonHTML()}
     </div>
     <div id="results"></div>
     <button class="btn btn-ghost btn-block" id="manual">${icons.plus} Add manually</button>`;
@@ -131,6 +133,17 @@ export async function render(root) {
 
   root.querySelector('#manual').onclick = () => manualEntry(input.value.trim());
 
+  // A scanned ISBN opens the book straight away when there's a single match.
+  bindScanButton(root, async (isbn) => {
+    input.value = isbn;
+    await runSearch();
+    if (results.length === 1 && input.value === isbn) {
+      location.hash = bookHref(results[0], lastLib.get(results[0].sourceId));
+    } else if (!results.length) {
+      manualEntry('', { isbn });
+    }
+  });
+
   runSearch();
 }
 
@@ -159,6 +172,8 @@ export function manualEntry(title = '', extra = {}) {
 
     const $ = (s) => sheet.querySelector(s);
     $('#m-title').value = title;
+    const { isbn: presetIsbn = '', ...rest } = extra;
+    $('#m-isbn').value = presetIsbn;
     let status = 'want';
     const syncStatus = () => sheet.querySelectorAll('#m-status button').forEach((b) => b.classList.toggle('active', b.dataset.status === status));
     $('#m-status').onclick = (e) => { const b = e.target.closest('button'); if (b) { status = b.dataset.status; syncStatus(); } };
@@ -178,7 +193,7 @@ export function manualEntry(title = '', extra = {}) {
         overview: $('#m-overview').value.trim(),
         manual: true,
         createdOn: todayISO(),
-        ...extra,
+        ...rest,
       });
       record.status = status;
       if (status === 'reading') record.startedOn = todayISO();

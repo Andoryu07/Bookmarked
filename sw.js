@@ -2,7 +2,7 @@
 // App files are served stale-while-revalidate (updates show on next launch),
 // covers are cached on first view, Open Library requests always go to the network.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP_CACHE = `app-${VERSION}`;
 const IMG_CACHE = 'covers';
 const IMG_CACHE_LIMIT = 800;
@@ -32,6 +32,7 @@ const APP_FILES = [
   './js/components/quotes.js',
   './js/components/rating.js',
   './js/components/related.js',
+  './js/components/scanner.js',
   './js/components/shelf.js',
   './js/components/unlock.js',
   './js/db.js',

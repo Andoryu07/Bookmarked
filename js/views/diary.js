@@ -18,7 +18,7 @@ const TYPES = {
 };
 
 export async function render(root) {
-  setTopbar({ title: 'Diary' });
+  setTopbar({ title: 'Diary', actions: `<a class="icon-btn" href="#/stats" aria-label="Stats" title="Stats">${icons.chart}</a>` });
   let state = { type: 'all', year: 'all' };
   try { state = { ...state, ...JSON.parse(localStorage.getItem(STATE_KEY)) }; } catch { /* ignore */ }
   if (!TYPES[state.type]) state.type = 'all';
@@ -50,7 +50,7 @@ export async function render(root) {
     <div class="narrow">
     <div class="diary-stats">
       <div><span class="big" data-count>${ys.books}</span><span class="label">Books in ${thisYear}</span></div>
-      <div><span class="big" data-count>${ys.pages}</span><span class="label">Pages in ${thisYear}</span></div>
+      <div><span class="big" data-count>${ys.pages.toLocaleString()}</span><span class="label">Pages in ${thisYear}</span></div>
       <div><span class="big" data-count>${valid.filter((e) => !e.dnf).length}</span><span class="label">Finished ever</span></div>
     </div>
     <section class="card activity" id="d-activity"></section>

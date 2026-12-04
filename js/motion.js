@@ -127,14 +127,14 @@ export function countUp(root, selector = '[data-count]') {
   const els = root.querySelectorAll(selector);
   if (reducedMotion()) return;
   els.forEach((el) => {
-    const target = Number(el.textContent.trim());
+    const target = Number(el.textContent.trim().replace(/[,\s\u00a0\u202f.]/g, ''));
     if (!Number.isFinite(target) || target <= 0 || el.children.length) return;
     const start = performance.now();
     const dur = Math.min(900, 400 + target * 8);
     const tick = (now) => {
       const t = Math.min(1, (now - start) / dur);
       const eased = 1 - (1 - t) ** 3;
-      el.textContent = String(Math.round(target * eased));
+      el.textContent = Math.round(target * eased).toLocaleString();
       if (t < 1) requestAnimationFrame(tick);
     };
     el.textContent = '0';

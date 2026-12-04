@@ -18,6 +18,7 @@ const routes = [
   { pattern: /^\/quotes$/, tab: 'library', load: () => import('./views/quotes.js') },
   { pattern: /^\/author\/(OL\w+A)$/, tab: 'library', load: () => import('./views/author.js') },
   { pattern: /^\/(subject|genre)\/(.+)$/, tab: 'library', load: () => import('./views/subject.js') },
+  { pattern: /^\/stats$/, tab: 'diary', load: () => import('./views/stats.js') },
   { pattern: /^\/toread$/, tab: 'toread', load: () => import('./views/toread.js') },
   { pattern: /^\/settings$/, tab: 'settings' },
 ];

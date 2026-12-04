@@ -1070,8 +1070,7 @@ body.overlay-top .banner-slot + .view { padding-top: 12px; }
 
 
 /* ---------- Stats ---------- */
-:root { --series-movie: #338ced; --series-tv: #e76624; }
-:root[data-theme="light"] { --series-movie: #257de0; --series-tv: #f47230; }
+:root { --series-logged: var(--accent); --series-finish: color-mix(in srgb, var(--accent) 45%, var(--bg-elev-3)); }
 
 .stats-link { margin-top: 18px; }
 .stats-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
@@ -2047,3 +2046,30 @@ body.overlay-top.scrolled-far .topbar { background: var(--bg); border-bottom: 2p
 .person-big-photo img { position: absolute; inset: 0; z-index: 1; }
 .author-links { display: flex; gap: 8px; margin: 0 0 16px; }
 .section-link { color: var(--accent-ink); font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+
+/* Reading goal */
+.goal-num { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 10px; }
+.goal-num b { font-family: var(--font-display); font-size: 2.6rem; font-weight: 850; line-height: 1; font-variant-numeric: tabular-nums; }
+.goal-num span { color: var(--text-dim); font-weight: 650; }
+.goal-bar { position: relative; height: 12px; background: var(--bg-elev-2); }
+.goal-bar i { display: block; height: 100%; background: var(--accent); transition: width 0.8s var(--ease-out); }
+.goal-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); }
+.goal-status { margin-top: 10px; font-weight: 750; color: var(--accent-ink); }
+.goal-status.behind { color: var(--text-dim); }
+.goal-card.reached .goal-bar i { background: var(--good, #30a46c); }
+.goal-card p { margin: 6px 0 0; }
+.goal-empty .btn { margin-top: 10px; }
+.goal-stepper { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 18px 0 12px; }
+.goal-stepper input { width: 110px; text-align: center; font-family: var(--font-display); font-size: 2.2rem; font-weight: 850; }
+.goal-stepper .icon-btn { font-size: 1.6rem; width: 48px; height: 48px; background: var(--bg-elev-2); }
+.goal-presets { justify-content: center; margin-bottom: 16px; }
+
+/* Stats extras */
+.streak-nums { display: flex; gap: 10px; margin: 4px 0 8px; }
+.streak-nums > div { flex: 1; display: flex; flex-direction: column; padding: 12px; background: var(--bg-elev-2); }
+.streak-nums .big { font-family: var(--font-display); font-size: 1.9rem; font-weight: 850; }
+.author-covers { display: flex; flex: none; width: 64px; }
+.author-covers .cover + .cover { margin-left: -26px; }
+.author-covers .cover { box-shadow: -3px 0 0 var(--bg-elev); }
+.format-bar { margin: 6px 0 12px; height: 12px; }
+a.hbar-label { color: inherit; text-decoration: none; }

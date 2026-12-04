@@ -118,6 +118,7 @@ export async function findBySource(sourceId) {
 export async function exportAll() {
   const data = { app: APP_ID, version: 1, exportedAt: new Date().toISOString() };
   for (const store of STORES) data[store] = await getAll(store);
+  try { data.goals = JSON.parse(localStorage.getItem('reading-goals')) || {}; } catch { data.goals = {}; }
   return data;
 }
 
@@ -143,6 +144,11 @@ export async function importAll(data, { replace = false } = {}) {
       }
       counts[store] = n;
     });
+  }
+  if (data.goals && typeof data.goals === 'object') {
+    let goals = {};
+    try { goals = replace ? {} : JSON.parse(localStorage.getItem('reading-goals')) || {}; } catch { /* ignore */ }
+    try { localStorage.setItem('reading-goals', JSON.stringify({ ...goals, ...data.goals })); } catch { /* ignore */ }
   }
   window.dispatchEvent(new CustomEvent('db-saved', { detail: { store: '*' } }));
   return counts;

@@ -4,7 +4,8 @@ import * as db from '../db.js';
 import { createRatingInput } from '../components/rating.js';
 import { loadBook, applyStatus, STATUSES } from '../books.js';
 import { haptic, pop } from '../motion.js';
-import { progressCardHTML, mountProgressCard, finishBook } from '../components/progress.js';
+import { progressCardHTML, mountProgressCard, finishBook, abandonBook } from '../components/progress.js';
+import { mountReadsSection } from '../components/log.js';
 import {
   heroHTML, overviewHTML, clampOverview, shelfButtonsHTML, syncShelfButtons, bindFavorite,
   copyCardHTML, bindCopyCard, reviewCardHTML, bindReview, openMoreMenu, updateHeroRing,
@@ -41,6 +42,7 @@ export async function render(root, id) {
           <div id="compare"></div>
         </section>
         ${reviewCardHTML(book)}
+        <div id="reads-anchor"></div>
         ${copyCardHTML(book)}
       </div>
     </div>`;
@@ -85,6 +87,7 @@ export async function render(root, id) {
   };
 
   mountProgressCard(root, book, rerender);
+  mountReadsSection(root, book, rerender);
   updatePublic(root, book);
   backgroundRefresh(root, book, rerender);
 
@@ -131,6 +134,7 @@ async function onShelf(book, shelf) {
   });
   if (!choice) return false;
   if (choice.status === 'read') return (await finishBook(book)) ? 'rerender' : false;
+  if (choice.status === 'dnf') return (await abandonBook(book)) ? 'rerender' : false;
   return save(book, choice.status, choice.toast);
 }
 

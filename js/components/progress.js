@@ -10,6 +10,7 @@ import { icons, openSheet, toast } from '../ui.js';
 import { haptic, pop } from '../motion.js';
 import { progressOf, authorNames, applyStatus } from '../books.js';
 import { coverInner } from './cover.js';
+import { openLogSheet } from './log.js';
 
 const nowTime = () => {
   const d = new Date();
@@ -175,12 +176,16 @@ export function openProgressSheet(book) {
   });
 }
 
-/** Mark a book as finished and move it to "Read". */
-export async function finishBook(book) {
-  applyStatus(book, 'read');
-  await db.put('books', book);
-  toast(`Finished “${book.title}”`);
-  return 'finished';
+/** Mark a book as finished: the diary sheet records the dates, rating and a note. */
+export async function finishBook(book, date = null) {
+  const res = await openLogSheet(book, null, { finishDate: date });
+  return res === 'saved' ? 'finished' : null;
+}
+
+/** Stop reading a book: logged in the diary as "did not finish". */
+export async function abandonBook(book) {
+  const res = await openLogSheet(book, null, { dnf: true });
+  return res === 'saved' ? 'stopped' : null;
 }
 
 // ---------- Book page card ----------

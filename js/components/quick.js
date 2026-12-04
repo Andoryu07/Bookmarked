@@ -9,6 +9,7 @@ import { icons, openSheet, toast } from '../ui.js';
 import { haptic } from '../motion.js';
 import { loadBook, addFromSearch, bookHref, applyStatus, authorNames } from '../books.js';
 import { coverHTML } from './cover.js';
+import { openLogSheet } from './log.js';
 
 const TIP_KEY = 'tip-longpress';
 const isRead = (x) => x?.status === 'read';
@@ -47,8 +48,12 @@ async function setStatus(entry, status, message) {
   return true;
 }
 
+/** Mark as read (or log a reread): the diary sheet asks for dates and a rating. */
 async function doRead(entry) {
-  return setStatus(entry, 'read', `Marked “${entry.result.title}” as read`);
+  const item = await recordFor(entry);
+  const res = await openLogSheet(item);
+  if (res === 'saved') entry.own = item;
+  return res === 'saved';
 }
 
 async function doWant(entry) {

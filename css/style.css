@@ -2018,3 +2018,16 @@ body.overlay-top.scrolled-far .topbar { background: var(--bg); border-bottom: 2p
 .pg-quick { justify-content: center; margin-bottom: 16px; }
 .pg-note { min-height: 1.2em; margin: -4px 0 12px; text-align: center; }
 #pg-mode { max-width: 240px; margin: 14px auto 0; }
+
+/* Diary: finished-day dot, DNF tags and icons */
+.ac-cell.done { position: relative; }
+.ac-cell.done::after {
+  content: ''; position: absolute; inset: 50% auto auto 50%; width: 4px; height: 4px; transform: translate(-50%, -50%);
+  background: var(--bg); border-radius: 50%;
+}
+.ac-legend .ac-cell.done { margin-left: 8px; }
+.tag-dnf { background: color-mix(in srgb, var(--danger, #e5484d) 22%, var(--bg-elev-2)); color: var(--text); }
+.diary-row.is-dnf .diary-title { color: var(--text-dim); }
+.diary-row.is-dnf .cover { opacity: 0.7; }
+.dnf-icon svg { color: var(--danger, #e5484d); }
+.log-past { margin-top: 10px; }

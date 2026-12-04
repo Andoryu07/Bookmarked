@@ -4,6 +4,7 @@ import * as db from '../db.js';
 import { createRatingInput } from '../components/rating.js';
 import { loadBook, applyStatus, STATUSES } from '../books.js';
 import { haptic, pop } from '../motion.js';
+import { progressCardHTML, mountProgressCard, finishBook } from '../components/progress.js';
 import {
   heroHTML, overviewHTML, clampOverview, shelfButtonsHTML, syncShelfButtons, bindFavorite,
   copyCardHTML, bindCopyCard, reviewCardHTML, bindReview, openMoreMenu, updateHeroRing,
@@ -26,6 +27,7 @@ export async function render(root, id) {
     <div class="detail-grid">
       <aside class="detail-side">
         ${shelfButtonsHTML(book)}
+        ${book.status === 'reading' ? progressCardHTML() : ''}
         ${previewNoteHTML(book)}
         ${book.firstSentence ? `<blockquote class="first-line">${esc(book.firstSentence)}</blockquote>` : ''}
         ${overviewHTML(book)}
@@ -33,7 +35,6 @@ export async function render(root, id) {
         ${subjectsHTML(book)}
       </aside>
       <div class="detail-main">
-        <div id="progress-anchor"></div>
         <section class="card">
           <h2 class="card-title">Your rating</h2>
           <div id="rating"></div>
@@ -83,6 +84,7 @@ export async function render(root, id) {
     if ((await openMoreMenu(book)) === 'saved') rerender();
   };
 
+  mountProgressCard(root, book, rerender);
   updatePublic(root, book);
   backgroundRefresh(root, book, rerender);
 
@@ -116,7 +118,7 @@ async function onShelf(book, shelf) {
     return save(book, 'reading', s === 'read' ? 'Started rereading' : 'Started reading');
   }
   if (shelf === 'read' && s !== 'read' && s !== 'dnf') {
-    return save(book, 'read', 'Marked as read');
+    return (await finishBook(book)) ? 'rerender' : false;
   }
   // Tapping the active shelf offers the ways out of it.
   const options = shelfOptions(book);
@@ -128,6 +130,7 @@ async function onShelf(book, shelf) {
     sheet.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => close(options[Number(b.dataset.i)]); });
   });
   if (!choice) return false;
+  if (choice.status === 'read') return (await finishBook(book)) ? 'rerender' : false;
   return save(book, choice.status, choice.toast);
 }
 

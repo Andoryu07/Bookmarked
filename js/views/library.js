@@ -9,6 +9,7 @@ import {
   emptyAdvanced, openFilterSheet, sortIcon,
 } from '../components/libfilters.js';
 import { qaButtonsHTML, statusBadgeHTML, bindQuickActions } from '../components/quick.js';
+import { mountCurrentlyReading } from '../components/progress.js';
 
 const STATE_KEY = 'library-state';
 
@@ -82,6 +83,8 @@ export async function render(root) {
     </div>
     <aside class="lib-aside" id="lib-aside"></aside>
     </div>`;
+
+  mountCurrentlyReading(root.querySelector('#cr-slot'), books, () => render(root));
 
   const grid = root.querySelector('#lib-grid');
   const sortSel = root.querySelector('#lib-sort');

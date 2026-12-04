@@ -133,7 +133,7 @@ img.broken { display: none; }
   background-size: 200% 100%;
   animation: shimmer 1.3s linear infinite;
 }
-.sk-line { height: 12px; margin: 6px 0; border-radius: 0; width: 70%; }
+.sk-line { height: 12px; margin: 6px 0; border-radius: 999px; width: 70%; }
 .sk-line.short { width: 40%; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
@@ -376,18 +376,12 @@ img.broken { display: none; }
   .ach-tier .badge-svg { transition: transform 0.25s var(--ease-spring); }
 }
 
-/* Cover style: hover = colour change, not floating */
+/* Hover: covers lift off the shelf, controls brighten */
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover, .btn-primary:hover, .btn-danger:hover { transform: none; box-shadow: none; filter: brightness(1.12); }
-  .action:hover, .action-slot > *:hover { transform: none; box-shadow: none; background: var(--bg-elev-2); }
-  .card:hover { box-shadow: none; }
-  .chip:hover:not(.active) { transform: none; background: var(--bg-elev-3); }
-  .tile:hover .cover { transform: none; box-shadow: none; outline: 3px solid var(--accent); outline-offset: -3px; }
-  .tile:hover .cover img { transform: scale(1.04); }
-  .cw-card:hover, .ach-card:hover { transform: none; box-shadow: none; }
-  .tabbar a:hover:not(.active) { background: var(--bg-elev-2); }
-  .tabbar a:hover svg { transform: none; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .rating-slider input[type="range"]:hover::-webkit-slider-thumb { transform: scaleY(1.08); box-shadow: 0 0 0 3px var(--band); }
+  .btn:hover { filter: brightness(1.1); }
+  .chip:hover:not(.active) { background: var(--bg-elev-3); }
+  .tile .cover img { transition: transform 0.35s var(--ease-out); }
+  .tile:hover .cover { transform: translateY(-4px) rotate(-0.6deg); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25), 0 22px 34px -14px rgba(0, 0, 0, 0.75); }
+  .tile:hover .cover img { transform: scale(1.03); }
+  .tabbar a:hover svg { transform: translateY(-1px); }
 }

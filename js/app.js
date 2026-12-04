@@ -2,6 +2,7 @@
 
 import { setTopbar, emptyState, icons } from './ui.js';
 import { applyTheme } from './theme.js';
+import { requestPersistence } from './db.js';
 import { withTransition, tagCover, moveTabIndicator, markLoadedImages } from './motion.js';
 
 /**
@@ -134,3 +135,4 @@ document.getElementById('back-btn').addEventListener('click', () => {
 applyTheme();
 if (!location.hash) location.replace(DEFAULT_ROUTE);
 router();
+requestPersistence();

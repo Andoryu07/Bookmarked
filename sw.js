@@ -2,7 +2,7 @@
 // App files are served stale-while-revalidate (updates show on next launch),
 // covers are cached on first view, Open Library requests always go to the network.
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const APP_CACHE = `app-${VERSION}`;
 const IMG_CACHE = 'covers';
 const IMG_CACHE_LIMIT = 800;
@@ -62,10 +62,8 @@ const APP_FILES = [
   './icons/icon.svg',
   './icons/maskable-512.png',
   './icons/maskable.svg',
-  './fonts/barlow-condensed-600-latin-ext.woff2',
-  './fonts/barlow-condensed-600-latin.woff2',
-  './fonts/barlow-condensed-800-latin-ext.woff2',
-  './fonts/barlow-condensed-800-latin.woff2',
+  './fonts/fraunces-latin-ext.woff2',
+  './fonts/fraunces-latin.woff2',
 ];
 
 const IMAGE_HOSTS = ['covers.openlibrary.org'];

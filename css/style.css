@@ -2075,8 +2075,9 @@ body.overlay-top.scrolled-far .topbar { background: var(--bg); border-bottom: 2p
 a.hbar-label { color: inherit; text-decoration: none; }
 
 /* Library links (aside on wide screens, a strip under the grid on phones) */
-.lib-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.lib-link { display: flex; align-items: center; gap: 10px; padding: 14px; background: var(--bg-elev); color: var(--text); text-decoration: none; font-weight: 750; }
+.lib-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lib-aside .lib-links { grid-template-columns: 1fr 1fr; }
+.lib-link { display: flex; align-items: center; gap: 8px; padding: 14px 12px; min-width: 0; background: var(--bg-elev); color: var(--text); text-decoration: none; font-weight: 750; }
 .lib-link svg { width: 20px; height: 20px; color: var(--accent-ink); }
 .lib-link b { color: var(--text-faint); font-weight: 700; margin-left: 4px; }
 .lib-links-phone { margin-top: 24px; }

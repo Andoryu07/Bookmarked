@@ -18,6 +18,7 @@ export function linksHTML(quoteCount) {
     <nav class="lib-links">
       <a class="lib-link" href="#/stats">${icons.chart}<span>Stats</span></a>
       <a class="lib-link" href="#/quotes">${icons.quote}<span>Quotes${quoteCount ? ` <b>${quoteCount}</b>` : ''}</span></a>
+      <a class="lib-link" href="#/achievements">${icons.trophy}<span>Badges</span></a>
     </nav>`;
 }
 

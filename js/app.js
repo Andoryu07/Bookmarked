@@ -19,6 +19,7 @@ const routes = [
   { pattern: /^\/author\/(OL\w+A)$/, tab: 'library', load: () => import('./views/author.js') },
   { pattern: /^\/(subject|genre)\/(.+)$/, tab: 'library', load: () => import('./views/subject.js') },
   { pattern: /^\/stats$/, tab: 'diary', load: () => import('./views/stats.js') },
+  { pattern: /^\/achievements$/, tab: 'diary', load: () => import('./views/achievements.js') },
   { pattern: /^\/toread$/, tab: 'toread', load: () => import('./views/toread.js') },
   { pattern: /^\/settings$/, tab: 'settings' },
 ];
@@ -141,3 +142,26 @@ applyTheme();
 if (!location.hash) location.replace(DEFAULT_ROUTE);
 router();
 requestPersistence();
+
+// ---------- Achievement unlocks ----------
+let achTimer = null;
+async function checkAchievements() {
+  try {
+    const { checkNewUnlocks } = await import('./achievements.js');
+    const fresh = await checkNewUnlocks();
+    if (fresh.length) {
+      const { showUnlock } = await import('./components/unlock.js');
+      showUnlock(fresh);
+    }
+  } catch (err) {
+    console.warn('Achievement check failed', err);
+  }
+}
+// Re-check shortly after data changes (debounced: imports save many records at once).
+window.addEventListener('db-saved', () => {
+  clearTimeout(achTimer);
+  achTimer = setTimeout(checkAchievements, 1500);
+});
+window.addEventListener('goal-changed', () => setTimeout(checkAchievements, 300));
+window.addEventListener('achievements-check', () => setTimeout(checkAchievements, 300));
+setTimeout(checkAchievements, 2500);

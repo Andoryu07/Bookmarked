@@ -2093,3 +2093,11 @@ a.hbar-label { color: inherit; text-decoration: none; }
 .scan-frame i { position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: var(--accent); opacity: 0.8; animation: scan-line 1.6s ease-in-out infinite alternate; }
 @keyframes scan-line { from { transform: translateY(-28px); } to { transform: translateY(28px); } }
 @media (prefers-reduced-motion: reduce) { .scan-frame i { animation: none; } }
+
+/* Tags */
+.tag-editor { margin-top: 14px; }
+.tag-editor .chip-wrap:not(:empty) { margin: 6px 0 10px; }
+.tag-chip { display: inline-flex; padding: 0; }
+.tag-chip button { padding: 6px 4px 6px 10px; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
+.tag-chip .tag-x { padding: 6px 10px 6px 4px; color: var(--text-faint); }
+.tag-chip .tag-x:hover { color: var(--text); }

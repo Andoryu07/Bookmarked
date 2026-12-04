@@ -85,16 +85,17 @@ const EXTRAS = {
   goodreads: { label: 'From Goodreads', fn: (x) => x.importedFrom === 'goodreads' },
 };
 
-export const emptyAdvanced = () => ({ genres: [], decades: [], formats: [], rating: null, publicRating: null, length: null, extras: [] });
+export const emptyAdvanced = () => ({ genres: [], tags: [], decades: [], formats: [], rating: null, publicRating: null, length: null, extras: [] });
 
 export function activeCount(adv) {
-  return adv.genres.length + adv.decades.length + adv.formats.length + adv.extras.length
+  return adv.genres.length + (adv.tags || []).length + adv.decades.length + adv.formats.length + adv.extras.length
     + ['rating', 'publicRating', 'length'].filter((k) => adv[k]).length;
 }
 
 export function applyAdvanced(list, adv, ctx) {
   return list.filter((x) => {
     if (adv.genres.length && !(x.genres || []).some((g) => adv.genres.includes(g))) return false;
+    if (adv.tags?.length && !adv.tags.every((t) => (x.tags || []).includes(t))) return false;
     if (adv.decades.length && !(x.year && adv.decades.includes(Math.floor(x.year / 10) * 10))) return false;
     if (adv.formats.length && !adv.formats.includes(x.format || 'print')) return false;
     if (adv.rating === 'none' && x.rating !== null) return false;
@@ -112,6 +113,7 @@ const decadeLabel = (d) => `${d}s`;
 export function activeChips(adv) {
   const out = [];
   adv.genres.forEach((g) => out.push({ group: 'genres', value: g, label: g }));
+  (adv.tags || []).forEach((t) => out.push({ group: 'tags', value: t, label: `#${t}` }));
   adv.decades.forEach((d) => out.push({ group: 'decades', value: d, label: decadeLabel(d) }));
   adv.formats.forEach((f) => out.push({ group: 'formats', value: f, label: FORMATS[f]?.label || f }));
   if (adv.rating) out.push({ group: 'rating', label: adv.rating === 'none' ? 'Not rated by you' : `You: ${RATING[adv.rating].label}` });
@@ -133,6 +135,7 @@ export function removeChip(adv, chip) {
 export function openFilterSheet({ adv, items, ctx }) {
   const draft = JSON.parse(JSON.stringify(adv));
   const genres = [...new Set(items.flatMap((x) => x.genres || []))].sort();
+  const tags = [...new Set(items.flatMap((x) => x.tags || []))].sort();
   const decades = [...new Set(items.filter((x) => x.year).map((x) => Math.floor(x.year / 10) * 10))].sort((a, b) => b - a);
 
   return openSheet((sheet, close) => {
@@ -146,6 +149,7 @@ export function openFilterSheet({ adv, items, ctx }) {
         <div class="sheet-handle"></div>
         <div class="filter-head"><h2>Filters</h2><button class="btn btn-sm btn-ghost" data-reset>Reset</button></div>
         ${genres.length ? `<div class="filter-group"><span class="label">Genre</span><div class="chip-wrap">${multi('genres', genres.map((g) => [g, g]))}</div></div>` : ''}
+        ${tags.length ? `<div class="filter-group"><span class="label">Tags</span><div class="chip-wrap">${multi('tags', tags.map((t) => [t, `#${t}`]))}</div></div>` : ''}
         ${decades.length ? `<div class="filter-group"><span class="label">Published</span><div class="chip-wrap">${multi('decades', decades.map((d) => [d, decadeLabel(d)]))}</div></div>` : ''}
         <div class="filter-group"><span class="label">Your rating</span><div class="chip-wrap">${single('rating', RATING, [['none', 'Not rated']])}</div></div>
         <div class="filter-group"><span class="label">Public rating</span><div class="chip-wrap">${single('publicRating', { 8: RATING[8], 7: RATING[7], 6: RATING[6] })}</div></div>

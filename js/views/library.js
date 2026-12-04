@@ -130,7 +130,7 @@ export async function render(root) {
     const q = state.q.toLowerCase();
     const onShelf = books.filter(SHELVES[state.shelf].fn);
     const filtered = applyAdvanced(
-      onShelf.filter((x) => !q || x.title.toLowerCase().includes(q) || authorNames(x).toLowerCase().includes(q)),
+      onShelf.filter((x) => !q || x.title.toLowerCase().includes(q) || authorNames(x).toLowerCase().includes(q) || (x.tags || []).some((t) => t.includes(q.replace(/^#/, '')))),
       state.adv,
       ctx,
     );

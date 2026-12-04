@@ -228,7 +228,62 @@ export function copyCardHTML(book) {
         ${Object.entries(FORMATS).map(([k, f]) => `<button class="chip ${book.format === k ? 'active' : ''}" data-format="${k}">${icons[f.icon]}${f.label}</button>`).join('')}
       </div>
       <label class="check owned-check"><input type="checkbox" id="owned" ${book.owned ? 'checked' : ''}> I own this book</label>
+      <div class="tag-editor">
+        <span class="label">Tags</span>
+        <div class="chip-wrap" id="tags"></div>
+        <input id="tag-input" type="text" list="tag-list" placeholder="Add a tag (e.g. book-club, gift)" autocomplete="off" enterkeyhint="done">
+        <datalist id="tag-list"></datalist>
+      </div>
     </section>`;
+}
+
+const cleanTag = (t) => t.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-').slice(0, 40);
+
+/** Open the library filtered to one tag. */
+function openTag(tag) {
+  try {
+    const state = JSON.parse(localStorage.getItem('library-state')) || {};
+    state.shelf = 'all';
+    state.adv = { ...(state.adv || {}), tags: [tag] };
+    localStorage.setItem('library-state', JSON.stringify(state));
+  } catch { /* ignore */ }
+  location.hash = '#/library';
+}
+
+async function bindTags(root, book, onChange) {
+  const wrap = root.querySelector('#tags');
+  const input = root.querySelector('#tag-input');
+  if (!wrap || !input) return;
+  const all = [...new Set((await db.getAll('books')).flatMap((b) => b.tags || []))].sort();
+  root.querySelector('#tag-list').innerHTML = all.map((t) => `<option value="${esc(t)}">`).join('');
+  const draw = () => {
+    wrap.innerHTML = (book.tags || []).map((t) => `
+      <span class="chip tag-chip"><button type="button" data-tag="${esc(t)}">#${esc(t)}</button><button type="button" class="tag-x" data-untag="${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`).join('');
+  };
+  const save = async () => { await db.put('books', book); onChange('tags'); };
+  const add = async () => {
+    const tags = input.value.split(',').map(cleanTag).filter(Boolean);
+    input.value = '';
+    const next = [...new Set([...(book.tags || []), ...tags])];
+    if (next.length === (book.tags || []).length) return;
+    book.tags = next;
+    draw();
+    await save();
+  };
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); } });
+  input.addEventListener('change', add); // picking a suggestion
+  wrap.addEventListener('click', async (e) => {
+    const x = e.target.closest('[data-untag]');
+    if (x) {
+      book.tags = (book.tags || []).filter((t) => t !== x.dataset.untag);
+      draw();
+      await save();
+      return;
+    }
+    const t = e.target.closest('[data-tag]');
+    if (t && !book.preview) openTag(t.dataset.tag);
+  });
+  draw();
 }
 
 export function bindCopyCard(root, book, onChange = () => {}) {
@@ -247,6 +302,7 @@ export function bindCopyCard(root, book, onChange = () => {}) {
     toast(book.owned ? 'Added to your collection' : 'Removed from your collection');
     onChange('owned');
   });
+  bindTags(root, book, onChange);
 }
 
 /** Review text area with autosave. */

@@ -1934,3 +1934,28 @@ body.overlay-top.scrolled-far .topbar { background: var(--bg); border-bottom: 2p
 .rating-ticks button { left: calc(var(--thumb-w) / 2 + (100% - var(--thumb-w)) * var(--i) / 9); }
 
 /* Episode grid: heavier, larger numbers */
+
+/* =========================================================
+   Book page
+   ========================================================= */
+.hero-subtitle { margin: -2px 0 6px; color: var(--text-dim); font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
+.hero-authors { margin-bottom: 4px; color: var(--text); font-weight: 700; }
+.hero-authors .link { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.action.reading { color: var(--seen); border-color: color-mix(in srgb, var(--seen) 45%, transparent); background: color-mix(in srgb, var(--seen) 10%, var(--bg-elev)); }
+.action.dnf { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 10%, var(--bg-elev)); }
+.first-line {
+  margin: 0 0 16px;
+  padding: 2px 0 2px 14px;
+  border-left: 4px solid var(--accent);
+  color: var(--text);
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.02rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+.subjects { margin: 4px 0 18px; }
+.subjects .label { display: block; margin: 0 0 8px; }
+.subjects .chip { color: var(--text-dim); }
+.copy-card .chip svg { width: 15px; height: 15px; margin-right: 6px; }
+.owned-check { margin-top: 14px; }
+.field-note { margin: -8px 0 14px; }

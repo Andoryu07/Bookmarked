@@ -129,6 +129,22 @@ export async function loadBook(ref) {
 
 export const hasPreview = (ref) => previews.has(ref);
 
+const normTitle = (t) => (t || '').toLowerCase().replace(/^(the|a|an) /, '').replace(/[^a-z0-9]+/g, '');
+
+/**
+ * Find the library copy of a search result: the same Open Library work,
+ * else the same title by the same first author (other editions, manual entries).
+ */
+export function libraryMatcher(books) {
+  const bySource = new Map();
+  const byTitle = new Map();
+  for (const b of books) {
+    if (b.sourceId) bySource.set(b.sourceId, b);
+    byTitle.set(`${normTitle(b.title)}|${normTitle(b.authors?.[0]?.name)}`, b);
+  }
+  return (r) => bySource.get(r.sourceId) || byTitle.get(`${normTitle(r.title)}|${normTitle(r.authors?.[0]?.name)}`) || null;
+}
+
 /** Link to a book's page: the library copy if there is one, else a preview. */
 export const bookHref = (result, own) => `#/book/${own ? own.id : result.sourceId}`;
 

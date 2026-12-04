@@ -2041,3 +2041,9 @@ body.overlay-top.scrolled-far .topbar { background: var(--bg); border-bottom: 2p
 .quote-book { color: var(--accent-ink); font-weight: 700; text-decoration: none; }
 .quote-note { margin: 6px 0 0; color: var(--text-dim); font-size: 0.85rem; }
 #qs-list { margin-top: 14px; }
+
+/* Author page */
+.person-big-photo { position: relative; }
+.person-big-photo img { position: absolute; inset: 0; z-index: 1; }
+.author-links { display: flex; gap: 8px; margin: 0 0 16px; }
+.section-link { color: var(--accent-ink); font-size: 0.85rem; font-weight: 700; text-decoration: none; }

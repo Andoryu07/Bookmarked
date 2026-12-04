@@ -2,7 +2,7 @@
 
 import * as db from './db.js';
 import { uid, todayISO, matchKey } from './utils.js';
-import { getBookDetails } from './api.js';
+import { getBookDetails, getEdition } from './api.js';
 
 /** Reading statuses ("shelves"). A book has at most one. */
 export const STATUSES = {
@@ -73,7 +73,13 @@ export function progressOf(book) {
 /** Copy fresh metadata onto a book, skipping fields the user edited by hand. */
 function applyMeta(book, meta) {
   const locked = new Set(book.locked || []);
+  const fromEdition = new Set(book.edition?.fields || []);
   for (const [k, v] of Object.entries(meta)) {
+    // Fields taken from your edition keep the edition's value; the work's goes aside.
+    if (fromEdition.has(k)) {
+      if (v !== null && v !== '') book.work = { ...book.work, [k]: v };
+      continue;
+    }
     if (locked.has(k)) continue;
     // Never replace something with nothing (e.g. a cover the database lost).
     if ((v === null || v === '' || (Array.isArray(v) && !v.length)) && book[k]) continue;
@@ -106,6 +112,61 @@ export async function refreshIfStale(book) {
   }
 }
 
+// ---------- Editions ----------
+
+/** Fields an edition overrides, and the work's values kept in `book.work`. */
+const EDITION_FIELDS = ['title', 'subtitle', 'cover', 'pages', 'isbn'];
+
+/** Go back to the work's own title, cover and page count. */
+export function clearEdition(book) {
+  if (!book.edition) return book;
+  for (const k of book.edition.fields || []) {
+    if (book.work && k in book.work) book[k] = book.work[k];
+  }
+  delete book.edition;
+  delete book.work;
+  return book;
+}
+
+/**
+ * Use an edition's title, cover, page count and ISBN for this book (a
+ * translation, a newer printing, the copy on your shelf). Hand-edited fields
+ * stay as they are; the original values are kept so the choice can be undone.
+ */
+export function setEdition(book, ed) {
+  clearEdition(book);
+  if (!ed) return book;
+  const locked = new Set(book.locked || []);
+  const values = { title: ed.title, subtitle: ed.subtitle || '', cover: ed.cover, pages: ed.pages, isbn: ed.isbn };
+  const fields = [];
+  const work = {};
+  for (const k of EDITION_FIELDS) {
+    if (locked.has(k)) continue;
+    if ((k === 'title' || k === 'cover' || k === 'pages' || k === 'isbn') && !values[k]) continue;
+    if (k === 'subtitle' && !values.title) continue;
+    work[k] = book[k] ?? null;
+    book[k] = values[k];
+    fields.push(k);
+  }
+  book.work = work;
+  book.edition = { ...ed, fields };
+  if (book.page && book.pages && book.page > book.pages) book.page = book.pages;
+  return book;
+}
+
+/** The work's title when you're reading an edition with another one (a translation). */
+export const originalTitle = (book) => (book.work?.title && book.work.title !== book.title ? book.work.title : '');
+
+/** Route reference for a search result: the work, plus the edition shown for it. */
+export const resultRef = (r) => (r.edition ? `${r.sourceId}:${r.edition.key}` : r.sourceId);
+/** "ol:OL82563W:OL61088926M" → "ol:OL82563W". */
+export const workRef = (ref) => ref.split(':').slice(0, 2).join(':');
+
+/** Full edition record (page count, format), falling back to what the search gave. */
+async function fullEdition(ed) {
+  try { return { ...ed, ...(await getEdition(ed.key)) }; } catch { return ed; }
+}
+
 // ---------- Previews ----------
 
 const previews = new Map();
@@ -118,10 +179,16 @@ const previews = new Map();
  */
 export async function loadBook(ref) {
   if (!ref.includes(':')) return db.get('books', ref);
-  const own = await db.findBySource(ref);
+  const own = await db.findBySource(workRef(ref));
   if (own) return own;
   if (previews.has(ref)) return previews.get(ref);
-  const record = newBook(await getBookDetails(ref));
+  const editionKey = ref.split(':')[2];
+  const [details, ed] = await Promise.all([
+    getBookDetails(workRef(ref)),
+    editionKey ? getEdition(editionKey).catch(() => null) : null,
+  ]);
+  const record = newBook(details);
+  if (ed) setEdition(record, ed);
   record.preview = true;
   previews.set(ref, record);
   return record;
@@ -146,7 +213,7 @@ export function libraryMatcher(books) {
 }
 
 /** Link to a book's page: the library copy if there is one, else a preview. */
-export const bookHref = (result, own) => `#/book/${own ? own.id : result.sourceId}`;
+export const bookHref = (result, own) => `#/book/${own ? own.id : resultRef(result)}`;
 
 /**
  * Add a search result to the library (or return the existing copy).
@@ -166,10 +233,13 @@ export async function addFromSearch(result, extra = {}) {
     details = await getBookDetails(result.sourceId);
   } catch (err) {
     if (!result.title) throw err;
-    details = { ...result }; // offline or flaky: keep what the search gave us
+    details = { ...result, ...result.work }; // offline or flaky: keep what the search gave us
     delete details.publicScore;
+    delete details.edition;
+    delete details.work;
   }
   const record = newBook(details);
+  if (result.edition) setEdition(record, await fullEdition(result.edition));
   Object.assign(record, extra);
   return db.put('books', record);
 }

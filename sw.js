@@ -39,6 +39,7 @@ const APP_FILES = [
   './js/genres.js',
   './js/goal.js',
   './js/goodreads.js',
+  './js/lang.js',
   './js/motion.js',
   './js/stats.js',
   './js/theme.js',

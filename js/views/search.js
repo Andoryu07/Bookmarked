@@ -103,6 +103,7 @@ export async function render(root) {
         ${coverHTML(r, 'cover-sm')}
         <div class="result-body">
           <div class="result-title">${esc(r.title)}</div>
+          ${r.work?.title && r.work.title !== r.title ? `<div class="result-original">${esc(r.work.title)}</div>` : ''}
           ${r.authors.length ? `<div class="result-author">${esc(authorNames(r))}</div>` : ''}
           <div class="result-overview">${esc(meta)}</div>
           ${own ? `<span class="badge">${own.status ? STATUSES[own.status].label : 'In library'}</span>` : ''}

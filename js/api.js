@@ -4,6 +4,7 @@
 
 import { cleanSubjects, genresFrom } from './genres.js';
 import { matchKey } from './utils.js';
+import { bookLanguage, marcOf, wantsEditions } from './lang.js';
 
 const OL = 'https://openlibrary.org';
 const COVERS = 'https://covers.openlibrary.org';
@@ -14,6 +15,11 @@ const FIELDS = [
   'isbn', 'series_name',
 ].join(',');
 const LIST_FIELDS = 'key,title,subtitle,author_name,author_key,first_publish_year,cover_i,number_of_pages_median,ratings_average,ratings_count,edition_count';
+/** The best-matching edition of each work (in your language when `lang` is set). */
+const EDITION_FIELDS = 'editions,editions.key,editions.title,editions.subtitle,editions.language,editions.cover_i,editions.isbn,editions.publisher,editions.publish_date';
+
+/** Extra search parameters asking for editions in your language. */
+const langParams = () => (wantsEditions() ? `&lang=${bookLanguage()}&fields=${LIST_FIELDS},${EDITION_FIELDS}` : `&fields=${LIST_FIELDS}`);
 
 export class OfflineError extends Error {
   constructor() { super('You\'re offline. Searching needs an internet connection.'); }
@@ -64,11 +70,47 @@ function cleanText(s) {
     .trim();
 }
 
+const editionId = (key) => (key || '').replace('/books/', '');
+const first = (v) => (Array.isArray(v) ? v[0] : v) || '';
+
+/**
+ * One edition, from a search document's `editions` or an edition record:
+ * { key, title, subtitle, language ('cze'), cover, isbn, publisher, published, year, pages, format }.
+ */
+export function toEdition(e) {
+  if (!e?.key) return null;
+  const isbns = [...(e.isbn_13 || []), ...(e.isbn || []), ...(e.isbn_10 || [])];
+  const published = first(e.publish_date);
+  const lang = (e.languages || []).map((l) => (l.key || '').replace('/languages/', ''))[0] || first(e.language) || null;
+  return {
+    key: editionId(e.key),
+    title: e.title || '',
+    subtitle: e.subtitle || '',
+    language: lang,
+    cover: coverUrl(e.cover_i || (e.covers || []).find((c) => c > 0)),
+    isbn: isbns.find((x) => x.length === 13) || isbns[0] || '',
+    publisher: first(e.publishers || e.publisher),
+    published,
+    year: Number(String(published).match(/\d{4}/)?.[0]) || null,
+    pages: e.number_of_pages || null,
+    format: e.physical_format || '',
+  };
+}
+
+/** The search document's edition, if it's in your language (or `any` is set, as for ISBN searches). */
+function pickEdition(doc, any = false) {
+  const ed = toEdition(doc.editions?.docs?.[0]);
+  if (!ed?.title) return null;
+  if (any) return ed;
+  return wantsEditions() && ed.language === marcOf(bookLanguage()) ? ed : null;
+}
+
 /** A search hit in the shape shared by search results, shelves and previews. */
-export function toResult(doc) {
+export function toResult(doc, { anyEdition = false } = {}) {
   const names = doc.author_name || [];
   const keys = doc.author_key || [];
-  return {
+  const ed = pickEdition(doc, anyEdition);
+  const result = {
     type: 'book',
     sourceId: `ol:${workId(doc.key)}`,
     title: doc.title || 'Untitled',
@@ -80,6 +122,15 @@ export function toResult(doc) {
     publicScore: doc.ratings_count >= 3 ? toTen(doc.ratings_average) : null,
     editions: doc.edition_count || 0,
   };
+  if (ed) {
+    // Show the edition's title and cover; keep the work's cover if the edition has none.
+    result.work = { title: result.title, subtitle: result.subtitle, cover: result.cover, pages: result.pages };
+    result.title = ed.title;
+    result.subtitle = ed.subtitle;
+    result.cover = ed.cover || result.cover;
+    result.edition = ed;
+  }
+  return result;
 }
 
 const isIsbn = (q) => /^(97[89])?\d{9}[\dx]$/i.test(q.replace(/[\s-]/g, ''));
@@ -89,45 +140,47 @@ const isIsbn = (q) => /^(97[89])?\d{9}[\dx]$/i.test(q.replace(/[\s-]/g, ''));
 /** Search by title, author or ISBN. */
 export async function searchBooks(query, { limit = 30 } = {}) {
   const q = query.trim();
-  const params = isIsbn(q)
-    ? `isbn=${encodeURIComponent(q.replace(/[\s-]/g, ''))}`
-    : `q=${encodeURIComponent(q)}`;
-  const data = await getJSON(`${OL}/search.json?${params}&fields=${LIST_FIELDS}&limit=${limit}`);
-  return (data.docs || []).map(toResult);
+  if (isIsbn(q)) {
+    // An ISBN names one edition: show exactly that one, whatever its language.
+    const data = await getJSON(`${OL}/search.json?isbn=${encodeURIComponent(q.replace(/[\s-]/g, ''))}&fields=${LIST_FIELDS},${EDITION_FIELDS}&limit=${limit}`);
+    return (data.docs || []).map((d) => toResult(d, { anyEdition: true }));
+  }
+  const data = await getJSON(`${OL}/search.json?q=${encodeURIComponent(q)}${langParams()}&limit=${limit}`);
+  return (data.docs || []).map((d) => toResult(d));
 }
 
 /** Look up a single book by ISBN (barcode scans, imports). Resolves null when unknown. */
 export async function findByIsbn(isbn) {
   const clean = String(isbn || '').replace(/[^\dxX]/g, '');
   if (!clean) return null;
-  const data = await getJSON(`${OL}/search.json?isbn=${clean}&fields=${LIST_FIELDS}&limit=1`);
-  return data.docs?.length ? toResult(data.docs[0]) : null;
+  const data = await getJSON(`${OL}/search.json?isbn=${clean}&fields=${LIST_FIELDS},${EDITION_FIELDS}&limit=1`);
+  return data.docs?.length ? toResult(data.docs[0], { anyEdition: true }) : null;
 }
 
 /** Look up a book by title and author (imports). Resolves the best match or null. */
 export async function findByTitle(title, author = '') {
   const params = `title=${encodeURIComponent(title)}${author ? `&author=${encodeURIComponent(author)}` : ''}`;
-  const data = await getJSON(`${OL}/search.json?${params}&fields=${LIST_FIELDS}&limit=5`);
+  const data = await getJSON(`${OL}/search.json?${params}${langParams()}&limit=5`);
   return data.docs?.length ? toResult(data.docs[0]) : null;
 }
 
 /** Trending books on Open Library ('daily', 'weekly', 'monthly'). */
 export async function trending(period = 'weekly', limit = 24) {
   const data = await getJSON(`${OL}/trending/${period}.json?limit=${limit}`);
-  return (data.works || []).map(toResult);
+  return (data.works || []).map((d) => toResult(d));
 }
 
 /** Popular books for a subject (or several, all required). sort: 'readinglog' (popular), 'rating', 'new' or 'trending'. */
 export async function bySubject(subject, { sort = 'readinglog', limit = 24, page = 1 } = {}) {
   const q = [].concat(subject).map((x) => `subject:"${x.replace(/"/g, '')}"`).join(' ');
-  const data = await getJSON(`${OL}/search.json?q=${encodeURIComponent(q)}&sort=${sort}&fields=${LIST_FIELDS}&limit=${limit}&page=${page}`);
-  return { total: data.numFound || 0, list: (data.docs || []).map(toResult) };
+  const data = await getJSON(`${OL}/search.json?q=${encodeURIComponent(q)}&sort=${sort}${langParams()}&limit=${limit}&page=${page}`);
+  return { total: data.numFound || 0, list: (data.docs || []).map((d) => toResult(d)) };
 }
 
 /** Works by an author, most read first. */
 export async function worksByAuthor(key, { limit = 100, sort = 'readinglog' } = {}) {
-  const data = await getJSON(`${OL}/search.json?q=${encodeURIComponent(`author_key:${key}`)}&sort=${sort}&fields=${LIST_FIELDS}&limit=${limit}`);
-  return { total: data.numFound || 0, list: (data.docs || []).map(toResult) };
+  const data = await getJSON(`${OL}/search.json?q=${encodeURIComponent(`author_key:${key}`)}&sort=${sort}${langParams()}&limit=${limit}`);
+  return { total: data.numFound || 0, list: (data.docs || []).map((d) => toResult(d)) };
 }
 
 // ---------- Details ----------
@@ -189,7 +242,11 @@ export async function getBookDetails(sourceId) {
 export async function lookupBook({ isbn = '', title = '', author = '' }) {
   const clean = String(isbn || '').replace(/[^\dxX]/g, '');
   let doc = null;
-  if (clean) doc = (await getJSON(`${OL}/search.json?isbn=${clean}&fields=${FIELDS}&limit=1`)).docs?.[0];
+  let byIsbn = false;
+  if (clean) {
+    doc = (await getJSON(`${OL}/search.json?isbn=${clean}&fields=${FIELDS},${EDITION_FIELDS}&limit=1`)).docs?.[0];
+    byIsbn = Boolean(doc);
+  }
   if (!doc && title) {
     // Goodreads titles carry the series: "The Final Empire (Mistborn, #1)".
     const bare = title.replace(/\s*\([^)]*#\d+[^)]*\)\s*$/, '').split(':')[0].trim();
@@ -199,7 +256,7 @@ export async function lookupBook({ isbn = '', title = '', author = '' }) {
     const norm = matchKey;
     // Only accept books by the same author (surname), never a random popular hit.
     const surname = norm(author.split(/\s+/).at(-1));
-    const docs = ((await getJSON(`${OL}/search.json?q=${q}&fields=${FIELDS}&limit=5`)).docs || [])
+    const docs = ((await getJSON(`${OL}/search.json?q=${q}${wantsEditions() ? `&lang=${bookLanguage()}` : ''}&fields=${FIELDS},${EDITION_FIELDS}&limit=5`)).docs || [])
       .filter((d) => !surname || (d.author_name || []).some((n) => norm(n).includes(surname)));
     const same = docs.find((d) => norm(d.title) === norm(bare));
     doc = same && (same.edition_count || 0) >= (docs[0]?.edition_count || 0) ? same : docs[0];
@@ -207,7 +264,8 @@ export async function lookupBook({ isbn = '', title = '', author = '' }) {
   if (!doc) return null;
   const subjects = doc.subject || [];
   return {
-    ...toResult(doc),
+    // The ISBN on a Goodreads shelf is the edition you own.
+    ...toResult(doc, { anyEdition: byIsbn }),
     subjects: cleanSubjects(subjects),
     genres: genresFrom(subjects),
     series: (doc.series_name || [])[0] || '',
@@ -217,6 +275,20 @@ export async function lookupBook({ isbn = '', title = '', author = '' }) {
       ? { value: toTen(doc.ratings_average), votes: doc.ratings_count, source: 'Open Library' }
       : null,
   };
+}
+
+// ---------- Editions ----------
+
+/** One edition record (with page count and format, which search doesn't carry). */
+export async function getEdition(key) {
+  return toEdition(await getJSON(`${OL}/books/${editionId(key)}.json`));
+}
+
+/** A work's editions, up to 500 at a time: { total, list }. */
+export async function getEditions(sourceId, { offset = 0, limit = 500 } = {}) {
+  const id = sourceId.replace(/^ol:/, '');
+  const data = await getJSON(`${OL}/works/${id}/editions.json?limit=${limit}&offset=${offset}`, { timeout: 25000 });
+  return { total: data.size || 0, list: (data.entries || []).map(toEdition).filter((e) => e?.title) };
 }
 
 /** Author page data: bio, photo, dates and links. */

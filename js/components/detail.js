@@ -4,7 +4,8 @@ import { esc, debounce, formatRating } from '../utils.js';
 import { icons, openSheet, confirmSheet, toast } from '../ui.js';
 import { scoreRingHTML } from './rating.js';
 import { coverInner } from './cover.js';
-import { refreshIfStale, hasPreview, loadBook, FORMATS } from '../books.js';
+import { languageName } from '../lang.js';
+import { refreshIfStale, hasPreview, loadBook, workRef, originalTitle, FORMATS } from '../books.js';
 import { coverLarge, isbnCoverUrl } from '../api.js';
 import { pop, haptic } from '../motion.js';
 import * as db from '../db.js';
@@ -94,7 +95,7 @@ export function updatePublic(root, book) {
  */
 export async function previewGate(root, ref, rerender) {
   if (!ref.includes(':') || hasPreview(ref)) return false;
-  if (await db.findBySource(ref)) return false;
+  if (await db.findBySource(workRef(ref))) return false;
   document.body.classList.remove('overlay-top');
   root.innerHTML = `
     <div class="detail-skeleton">
@@ -425,24 +426,19 @@ function editDetails(book) {
 
 // ---------- Details card ----------
 
-const LANGS = {
-  eng: 'English', ger: 'German', fre: 'French', spa: 'Spanish', ita: 'Italian', por: 'Portuguese', dut: 'Dutch',
-  rus: 'Russian', jpn: 'Japanese', chi: 'Chinese', kor: 'Korean', pol: 'Polish', cze: 'Czech', swe: 'Swedish',
-  fin: 'Finnish', nor: 'Norwegian', dan: 'Danish', tur: 'Turkish', gre: 'Greek', heb: 'Hebrew', ara: 'Arabic',
-  hun: 'Hungarian', rum: 'Romanian', ukr: 'Ukrainian', slo: 'Slovak', cat: 'Catalan', hin: 'Hindi',
-};
-
 /** Key facts as a definition list card. */
 export function factsHTML(book) {
   const rows = [];
   const add = (label, value, html = false) => { if (value) rows.push([label, html ? value : esc(value)]); };
   add(book.authors?.length > 1 ? 'Authors' : 'Author', authorLinks(book), true);
+  add('Original title', originalTitle(book));
   add('First published', book.year ? String(book.year) : '');
-  add('Pages', book.pages ? `${book.pages}${book.sourceId && !(book.locked || []).includes('pages') ? ' (typical edition)' : ''}` : '');
+  const ownPages = (book.locked || []).includes('pages') || book.edition?.fields?.includes('pages');
+  add('Pages', book.pages ? `${book.pages}${book.sourceId && !ownPages ? ' (typical edition)' : ''}` : '');
   add('Series', book.series);
   add('Publishers', (book.publishers || []).join(', '));
   add('Editions', book.editions > 1 ? `${book.editions} on Open Library` : '');
-  add('Languages', (book.languages || []).map((l) => LANGS[l] || l).slice(0, 6).join(', '));
+  add('Languages', (book.languages || []).map(languageName).slice(0, 6).join(', '));
   add('ISBN', book.isbn);
   if (book.publicRating) {
     add('Open Library rating', `${formatRating(book.publicRating.value)} / 10 · ${formatCount(book.publicRating.votes)}`);

@@ -7,7 +7,7 @@ import * as db from '../db.js';
 import { esc } from '../utils.js';
 import { icons, openSheet, toast } from '../ui.js';
 import { haptic } from '../motion.js';
-import { loadBook, addFromSearch, bookHref, applyStatus, authorNames } from '../books.js';
+import { loadBook, addFromSearch, bookHref, resultRef, applyStatus, authorNames } from '../books.js';
 import { coverHTML } from './cover.js';
 import { openLogSheet } from './log.js';
 
@@ -35,7 +35,7 @@ export function statusBadgeHTML(own) {
 /** The library record for a book, or a freshly loaded (unsaved) preview. */
 async function recordFor(entry) {
   if (entry.own) return entry.own;
-  return loadBook(entry.result.sourceId);
+  return loadBook(resultRef(entry.result));
 }
 
 async function setStatus(entry, status, message) {

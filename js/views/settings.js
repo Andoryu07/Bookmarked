@@ -5,6 +5,7 @@ import { scoreHTML } from '../components/rating.js';
 import { coverInner } from '../components/cover.js';
 import { countUp, pop } from '../motion.js';
 import { THEMES, ACCENTS, getTheme, getAccent, setTheme, setAccent } from '../theme.js';
+import { CHOICES, storedLanguage, setBookLanguage, deviceLanguage, nativeName, languageName } from '../lang.js';
 import {
   FILE_MODES, getFileMode, setFileMode, lastFileBackup, exportToFile, listSnapshots,
   createSnapshot, restoreSnapshot, deleteSnapshot, saveFile, backupFileName,
@@ -88,6 +89,18 @@ export async function render(root) {
           ${ACCENTS.map((c) => `<button class="swatch ${c.value === getAccent() ? 'active' : ''}" style="--c:${c.value}" data-accent="${c.value}" aria-label="${c.name}" title="${c.name}"></button>`).join('')}
         </div>
       </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">${icons.book} Books</h2>
+      <div class="field" style="margin-bottom:8px">
+        <label for="book-lang">Language you read in</label>
+        <select id="book-lang">
+          <option value="auto">Automatic — ${esc(nativeName(deviceLanguage()))}</option>
+          ${CHOICES.map((c) => `<option value="${c}" ${storedLanguage() === c ? 'selected' : ''}>${esc(nativeName(c))}${nativeName(c) !== languageName(c) ? ` — ${esc(languageName(c))}` : ''}</option>`).join('')}
+        </select>
+      </div>
+      <p class="faint small" style="margin:0">Search, author and genre pages show the title and cover of an edition in this language when Open Library has one, e.g. “Harry Potter a kámen mudrců” for Czech. Each book's edition can also be changed on its page.</p>
     </section>
 
     <section class="card">
@@ -179,6 +192,12 @@ export async function render(root) {
     root.querySelectorAll('.swatch').forEach((x) => x.classList.toggle('active', x === b));
     pop(b);
   });
+
+  root.querySelector('#book-lang').onchange = (e) => {
+    setBookLanguage(e.target.value);
+    sessionStorage.clear(); // cached lists were in the old language
+    toast(`Books will be shown in ${languageName(e.target.value === 'auto' ? deviceLanguage() : e.target.value)} where possible`);
+  };
 
   // ---------- Backup ----------
   root.querySelector('#export').onclick = async () => {

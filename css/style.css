@@ -614,6 +614,7 @@ body.overlay-top .banner-slot + .view { padding-top: 12px; }
 .result.busy { opacity: 0.5; pointer-events: none; }
 .result-body { flex: 1; min-width: 0; }
 .result-title { font-weight: 750; letter-spacing: -0.005em; }
+.result-original { margin-top: 1px; color: var(--text-faint); font-size: 0.78rem; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .result-author { color: var(--text-dim); font-size: 0.85rem; font-weight: 600; margin-top: 1px; }
 .result-overview {
   margin-top: 3px;

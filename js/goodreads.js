@@ -4,7 +4,7 @@
 // row per book with the shelf, rating (1–5), review, dates and ISBNs.
 
 import { uid } from './utils.js';
-import { newBook, libraryMatcher } from './books.js';
+import { newBook, libraryMatcher, setEdition } from './books.js';
 import { lookupBook, isbnCoverUrl } from './api.js';
 
 /** RFC 4180 CSV parser (quoted fields, escaped quotes, newlines in fields). */
@@ -132,8 +132,9 @@ export async function importRows(rows, { existing, existingReads, lookup = true,
     let book = byGoodreads.get(row.goodreadsId) || match(probe);
     const isNew = !book;
     if (isNew) {
+      const { edition, work, ...found } = meta || {};
       book = newBook(meta
-        ? { ...meta, publicScore: undefined, type: 'book' }
+        ? { ...found, ...work, publicScore: undefined, type: 'book' }
         : {
           title: row.title,
           authors: row.authors.map((name) => ({ name, key: null })),
@@ -142,6 +143,7 @@ export async function importRows(rows, { existing, existingReads, lookup = true,
           cover: isbnCoverUrl(row.isbn),
         });
       delete book.publicScore;
+      if (edition) setEdition(book, edition);
       if (!meta) result.unmatched++;
       book.pages = book.pages || row.pages;
       book.status = row.status;

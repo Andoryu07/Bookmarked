@@ -180,6 +180,44 @@ export async function getBookDetails(sourceId) {
   };
 }
 
+/**
+ * Match an imported book (Goodreads) in one request: by ISBN, else by title
+ * and author. Returns the metadata a search document carries (no description:
+ * that's fetched when the book is first opened), or null.
+ */
+export async function lookupBook({ isbn = '', title = '', author = '' }) {
+  const clean = String(isbn || '').replace(/[^\dxX]/g, '');
+  let doc = null;
+  if (clean) doc = (await getJSON(`${OL}/search.json?isbn=${clean}&fields=${FIELDS}&limit=1`)).docs?.[0];
+  if (!doc && title) {
+    // Goodreads titles carry the series: "The Final Empire (Mistborn, #1)".
+    const bare = title.replace(/\s*\([^)]*#\d+[^)]*\)\s*$/, '').split(':')[0].trim();
+    // A general query ranks the original work first, even when Goodreads uses
+    // another edition's title ("Sorcerer's Stone" vs "Philosopher's Stone").
+    const q = encodeURIComponent(`${bare} ${author}`.trim());
+    const norm = (t) => (t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+    // Only accept books by the same author (surname), never a random popular hit.
+    const surname = norm(author.split(/\s+/).at(-1));
+    const docs = ((await getJSON(`${OL}/search.json?q=${q}&fields=${FIELDS}&limit=5`)).docs || [])
+      .filter((d) => !surname || (d.author_name || []).some((n) => norm(n).includes(surname)));
+    const same = docs.find((d) => norm(d.title) === norm(bare));
+    doc = same && (same.edition_count || 0) >= (docs[0]?.edition_count || 0) ? same : docs[0];
+  }
+  if (!doc) return null;
+  const subjects = doc.subject || [];
+  return {
+    ...toResult(doc),
+    subjects: cleanSubjects(subjects),
+    genres: genresFrom(subjects),
+    series: (doc.series_name || [])[0] || '',
+    publishers: [...new Set(doc.publisher || [])].slice(0, 3),
+    languages: (doc.language || []).slice(0, 6),
+    publicRating: doc.ratings_count >= 3
+      ? { value: toTen(doc.ratings_average), votes: doc.ratings_count, source: 'Open Library' }
+      : null,
+  };
+}
+
 /** Author page data: bio, photo, dates and links. */
 export async function getAuthor(key) {
   const a = await getJSON(`${OL}/authors/${key}.json`);

@@ -21,6 +21,7 @@ const routes = [
   { pattern: /^\/(subject|genre)\/(.+)$/, tab: 'library', load: () => import('./views/subject.js') },
   { pattern: /^\/stats$/, tab: 'diary', load: () => import('./views/stats.js') },
   { pattern: /^\/achievements$/, tab: 'diary', load: () => import('./views/achievements.js') },
+  { pattern: /^\/import\/(\w+)$/, tab: 'settings', load: () => import('./views/import.js') },
   { pattern: /^\/toread$/, tab: 'toread', load: () => import('./views/toread.js') },
   { pattern: /^\/settings$/, tab: 'settings', load: () => import('./views/settings.js') },
 ];

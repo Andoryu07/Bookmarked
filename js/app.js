@@ -13,7 +13,7 @@ import { withTransition, tagCover, moveTabIndicator, markLoadedImages } from './
 const routes = [
   { pattern: /^\/library$/, tab: 'library' },
   { pattern: /^\/diary$/, tab: 'diary' },
-  { pattern: /^\/search$/, tab: 'search' },
+  { pattern: /^\/search$/, tab: 'search', load: () => import('./views/search.js') },
   { pattern: /^\/toread$/, tab: 'toread' },
   { pattern: /^\/settings$/, tab: 'settings' },
 ];

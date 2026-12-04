@@ -116,9 +116,9 @@ export async function trending(period = 'weekly', limit = 24) {
   return (data.works || []).map(toResult);
 }
 
-/** Popular books for a subject. sort: 'readinglog' (popular), 'rating', 'new' or 'trending'. */
+/** Popular books for a subject (or several, all required). sort: 'readinglog' (popular), 'rating', 'new' or 'trending'. */
 export async function bySubject(subject, { sort = 'readinglog', limit = 24, page = 1 } = {}) {
-  const q = `subject:"${subject.replace(/"/g, '')}"`;
+  const q = [].concat(subject).map((x) => `subject:"${x.replace(/"/g, '')}"`).join(' ');
   const data = await getJSON(`${OL}/search.json?q=${encodeURIComponent(q)}&sort=${sort}&fields=${LIST_FIELDS}&limit=${limit}&page=${page}`);
   return { total: data.numFound || 0, list: (data.docs || []).map(toResult) };
 }

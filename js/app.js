@@ -17,12 +17,13 @@ const routes = [
   { pattern: /^\/search$/, tab: 'search', load: () => import('./views/search.js') },
   { pattern: /^\/quotes$/, tab: 'library', load: () => import('./views/quotes.js') },
   { pattern: /^\/author\/(OL\w+A)$/, tab: 'library', load: () => import('./views/author.js') },
+  { pattern: /^\/(subject|genre)\/(.+)$/, tab: 'library', load: () => import('./views/subject.js') },
   { pattern: /^\/toread$/, tab: 'toread', load: () => import('./views/toread.js') },
   { pattern: /^\/settings$/, tab: 'settings' },
 ];
 
 /** Hashes of pages one level below the tabs (used for slide direction). */
-const DETAIL = /^#\/(book\/|author\/|subject\/|import\/|stats|achievements|quotes)/;
+const DETAIL = /^#\/(book\/|author\/|subject\/|genre\/|import\/|stats|achievements|quotes)/;
 
 const DEFAULT_ROUTE = '#/library';
 const TAB_TITLES = { library: 'Library', diary: 'Diary', search: 'Add', toread: 'To read', settings: 'Settings' };

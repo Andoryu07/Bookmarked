@@ -2,7 +2,7 @@
 // length, format, extras), many sort orders with a direction toggle, and
 // the "Filters" sheet.
 
-import { esc, pluralize } from '../utils.js';
+import { esc, pluralize, compareText } from '../utils.js';
 import { openSheet } from '../ui.js';
 import { FORMATS, progressOf } from '../books.js';
 
@@ -51,12 +51,11 @@ export function sortItems(list, sortKey, dir, ctx) {
   const d = (dir || s.dir) === 'asc' ? 1 : -1;
   const keyed = list.map((x) => ({ x, k: s.key(x, ctx) }));
   keyed.sort((a, b) => {
-    if (a.k === null && b.k === null) return a.x.title.localeCompare(b.x.title);
+    if (a.k === null && b.k === null) return compareText(a.x.title, b.x.title);
     if (a.k === null) return 1;
     if (b.k === null) return -1;
-    if (a.k < b.k) return -d;
-    if (a.k > b.k) return d;
-    return a.x.title.localeCompare(b.x.title);
+    const c = typeof a.k === 'string' && typeof b.k === 'string' ? compareText(a.k, b.k) : (a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
+    return c * d || compareText(a.x.title, b.x.title);
   });
   return keyed.map((k) => k.x);
 }

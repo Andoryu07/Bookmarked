@@ -1,5 +1,5 @@
 import { setTopbar, icons, emptyState, openSheet, renderInChunks, toast } from '../ui.js';
-import { esc, pluralize } from '../utils.js';
+import { esc, pluralize, compareText } from '../utils.js';
 import * as db from '../db.js';
 import { bookTile } from './library.js';
 import { bindQuickActions } from '../components/quick.js';
@@ -23,8 +23,8 @@ const FILTERS = {
 const SORTS = {
   added: { label: 'Newest first', fn: (a, b) => (b.addedAt || '').localeCompare(a.addedAt || '') },
   oldest: { label: 'Oldest first', fn: (a, b) => (a.addedAt || '').localeCompare(b.addedAt || '') },
-  title: { label: 'Title', fn: (a, b) => a.title.localeCompare(b.title) },
-  author: { label: 'Author', fn: (a, b) => authorNames(a).localeCompare(authorNames(b)) || a.title.localeCompare(b.title) },
+  title: { label: 'Title', fn: (a, b) => compareText(a.title, b.title) },
+  author: { label: 'Author', fn: (a, b) => compareText(authorNames(a), authorNames(b)) || compareText(a.title, b.title) },
   short: { label: 'Shortest', fn: (a, b) => (a.pages || 1e9) - (b.pages || 1e9) },
   long: { label: 'Longest', fn: (a, b) => (b.pages || 0) - (a.pages || 0) },
   public: { label: 'Best rated', fn: (a, b) => (b.publicRating?.value ?? 0) - (a.publicRating?.value ?? 0) },

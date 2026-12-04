@@ -75,3 +75,24 @@ export function debounce(fn, ms = 300) {
 export function pluralize(n, word, plural = word + 's') {
   return `${n} ${n === 1 ? word : plural}`;
 }
+
+/**
+ * Lower-case text without accents, for searching and matching:
+ * "Čapek" and "capek", "Válka s mloky" and "valka s mloky" compare equal.
+ */
+export function fold(s) {
+  return String(s ?? '').normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase();
+}
+
+/** Does `text` contain `query`, ignoring case and accents? */
+export const matches = (text, query) => fold(text).includes(fold(query));
+
+/** Letters and digits only, accents folded — for "is this the same title?" checks. */
+export const matchKey = (s) => fold(s).replace(/[^\p{L}\p{N}]+/gu, '');
+
+/**
+ * Alphabetical order in the user's language (Czech sorts Č after C and
+ * "Ch" after H), ignoring case, with numbers in natural order.
+ */
+const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+export const compareText = (a, b) => collator.compare(a ?? '', b ?? '');

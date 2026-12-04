@@ -1,7 +1,7 @@
 // Creating, updating and reasoning about book records.
 
 import * as db from './db.js';
-import { uid, todayISO } from './utils.js';
+import { uid, todayISO, matchKey } from './utils.js';
 import { getBookDetails } from './api.js';
 
 /** Reading statuses ("shelves"). A book has at most one. */
@@ -129,7 +129,7 @@ export async function loadBook(ref) {
 
 export const hasPreview = (ref) => previews.has(ref);
 
-const normTitle = (t) => (t || '').toLowerCase().replace(/^(the|a|an) /, '').replace(/[^a-z0-9]+/g, '');
+const normTitle = (t) => matchKey(String(t || '').replace(/^(the|a|an) /i, ''));
 
 /**
  * Find the library copy of a search result: the same Open Library work,
@@ -140,7 +140,7 @@ export function libraryMatcher(books) {
   const byTitle = new Map();
   for (const b of books) {
     if (b.sourceId) bySource.set(b.sourceId, b);
-    byTitle.set(`${normTitle(b.title)}|${normTitle(b.authors?.[0]?.name)}`, b);
+    for (const t of new Set([b.title, b.work?.title].filter(Boolean))) byTitle.set(`${normTitle(t)}|${normTitle(b.authors?.[0]?.name)}`, b);
   }
   return (r) => bySource.get(r.sourceId) || byTitle.get(`${normTitle(r.title)}|${normTitle(r.authors?.[0]?.name)}`) || null;
 }

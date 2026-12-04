@@ -1,7 +1,7 @@
 import { setTopbar, icons, emptyState } from '../ui.js';
 import * as db from '../db.js';
 import { quoteHTML, openQuoteSheet } from '../components/quotes.js';
-import { debounce } from '../utils.js';
+import { debounce, matches } from '../utils.js';
 
 export async function render(root) {
   setTopbar({ title: 'Quotes', back: true });
@@ -30,9 +30,9 @@ export async function render(root) {
   const input = root.querySelector('#qs-q');
 
   const draw = () => {
-    const term = input.value.trim().toLowerCase();
+    const term = input.value.trim();
     const shown = term
-      ? all.filter(({ q, book }) => `${q.text} ${q.note} ${book.title}`.toLowerCase().includes(term))
+      ? all.filter(({ q, book }) => matches(`${q.text} ${q.note} ${book.title} ${(book.authors || []).map((a) => a.name).join(' ')}`, term))
       : all;
     list.innerHTML = shown.length
       ? shown.map(({ q, book }) => quoteHTML(q, { book })).join('')

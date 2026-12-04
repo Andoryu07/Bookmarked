@@ -1,5 +1,5 @@
 import { setTopbar, icons, emptyState, renderInChunks } from '../ui.js';
-import { esc, formatDate } from '../utils.js';
+import { esc, formatDate, fold } from '../utils.js';
 import * as db from '../db.js';
 import { scoreHTML } from '../components/rating.js';
 import { coverInner } from '../components/cover.js';
@@ -127,10 +127,10 @@ export async function render(root) {
     root.querySelectorAll('#lib-shelf .chip').forEach((b) => b.classList.toggle('active', b.dataset.shelf === state.shelf));
     syncControls();
 
-    const q = state.q.toLowerCase();
+    const q = fold(state.q.trim());
     const onShelf = books.filter(SHELVES[state.shelf].fn);
     const filtered = applyAdvanced(
-      onShelf.filter((x) => !q || x.title.toLowerCase().includes(q) || authorNames(x).toLowerCase().includes(q) || (x.tags || []).some((t) => t.includes(q.replace(/^#/, '')))),
+      onShelf.filter((x) => !q || fold(`${x.title} ${x.subtitle || ''} ${x.work?.title || ''}`).includes(q) || fold(authorNames(x)).includes(q) || (x.tags || []).some((t) => fold(t).includes(q.replace(/^#/, '')))),
       state.adv,
       ctx,
     );

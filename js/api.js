@@ -3,6 +3,7 @@
 // library touch the network; your library itself never leaves the device.
 
 import { cleanSubjects, genresFrom } from './genres.js';
+import { matchKey } from './utils.js';
 
 const OL = 'https://openlibrary.org';
 const COVERS = 'https://covers.openlibrary.org';
@@ -195,7 +196,7 @@ export async function lookupBook({ isbn = '', title = '', author = '' }) {
     // A general query ranks the original work first, even when Goodreads uses
     // another edition's title ("Sorcerer's Stone" vs "Philosopher's Stone").
     const q = encodeURIComponent(`${bare} ${author}`.trim());
-    const norm = (t) => (t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+    const norm = matchKey;
     // Only accept books by the same author (surname), never a random popular hit.
     const surname = norm(author.split(/\s+/).at(-1));
     const docs = ((await getJSON(`${OL}/search.json?q=${q}&fields=${FIELDS}&limit=5`)).docs || [])

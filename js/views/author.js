@@ -2,7 +2,7 @@
 // them you've read. Needs an internet connection; cached for the session.
 
 import { setTopbar, icons, emptyState } from '../ui.js';
-import { esc, pluralize } from '../utils.js';
+import { esc, pluralize, matchKey } from '../utils.js';
 import * as db from '../db.js';
 import { getAuthor, worksByAuthor } from '../api.js';
 import { shelfHTML, bindShelf } from '../components/shelf.js';
@@ -77,7 +77,7 @@ export async function render(root, key) {
   const works = data.works
     .map((w) => ({ ...w, own: match(w) }))
     .filter((w) => {
-      const t = w.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+      const t = matchKey(w.title);
       if (seenTitles.has(t) && !w.own) return false;
       seenTitles.add(t);
       return true;

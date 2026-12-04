@@ -4,6 +4,7 @@
 // lists ("nyt:hardcover-fiction=2021-05-23") and library housekeeping
 // ("Protected DAISY"). We keep a cleaned list of subjects for browsing and
 // derive a short list of canonical genres for filters, stats and badges.
+import { matchKey } from './utils.js';
 
 /** Canonical genres: [name, Open Library subject used for browsing, matchers]. */
 export const GENRES = [
@@ -81,7 +82,7 @@ export function cleanSubjects(subjects = [], limit = 14) {
     if (!s || s.length > 40 || NOISE.some((re) => re.test(low))) continue;
     // "Fiction, science fiction, general" → "Science fiction"
     const parts = low.split(',').map((p) => p.trim()).filter((p) => p && !['fiction', 'general', 'juvenile fiction'].includes(p));
-    const key = (parts[0] || low).replace(/[^a-z0-9]/g, '');
+    const key = matchKey(parts[0] || low);
     if (!key || seen.has(key)) continue;
     seen.add(key);
     out.push(titleCase(parts[0] || low));

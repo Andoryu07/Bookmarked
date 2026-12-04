@@ -1,7 +1,7 @@
 // Shelves under a book page: more by the same author, and similar books.
 // Loaded after the page shows, cached for the session; silently skipped offline.
 
-import { esc } from '../utils.js';
+import { esc, matchKey } from '../utils.js';
 import * as db from '../db.js';
 import { worksByAuthor, bySubject } from '../api.js';
 import { subjectForGenre, GENRES } from '../genres.js';
@@ -23,7 +23,7 @@ const isLatin = (t) => {
   const letters = (t || '').match(/\p{L}/gu) || [];
   return letters.filter((c) => /[a-z\u00c0-\u024f]/i.test(c)).length > letters.length / 2;
 };
-const key = (t) => (t || '').toLowerCase().replace(/^(the|a|an) /, '').replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 14);
+const key = (t) => matchKey(String(t || '').replace(/^(the|a|an) /i, '')).slice(0, 14);
 
 /**
  * Drop translations and repeated editions: titles in another script than the

@@ -29,6 +29,15 @@ export function editionMeta(ed) {
   ].filter(Boolean).join(' · ');
 }
 
+/** Your copy's format from an edition's ("Audio CD" → audio), or null if it doesn't say. */
+function formatOf(physical) {
+  const f = (physical || '').toLowerCase();
+  if (/audio|mp3|cd\b|cassette/.test(f)) return 'audio';
+  if (/e-?book|kindle|electronic|epub|digital/.test(f)) return 'ebook';
+  if (/paperback|hardcover|hardback|mass market|print|board book/.test(f)) return 'print';
+  return null;
+}
+
 /** The "Edition" card on a book page. */
 export function editionCardHTML(book) {
   if (!book.sourceId) return '';
@@ -72,6 +81,8 @@ export function bindEditionCard(root, book, onChange) {
     const ed = await openEditionSheet(book);
     if (!ed) return;
     setEdition(book, ed, { keepCover: false });
+    const format = formatOf(ed.format);
+    if (format) book.format = format;
     await save(`Showing “${book.title}”`);
   };
   const reset = card.querySelector('#ed-reset');

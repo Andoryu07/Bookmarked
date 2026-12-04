@@ -24,6 +24,7 @@ const APP_FILES = [
   './js/components/barchart.js',
   './js/components/cover.js',
   './js/components/detail.js',
+  './js/components/editions.js',
   './js/components/libaside.js',
   './js/components/libfilters.js',
   './js/components/log.js',

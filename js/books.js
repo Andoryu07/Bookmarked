@@ -132,8 +132,10 @@ export function clearEdition(book) {
  * Use an edition's title, cover, page count and ISBN for this book (a
  * translation, a newer printing, the copy on your shelf). Hand-edited fields
  * stay as they are; the original values are kept so the choice can be undone.
+ * `keepCover`: if the edition has no cover, keep the work's (for editions
+ * picked automatically by language) instead of a generated one.
  */
-export function setEdition(book, ed) {
+export function setEdition(book, ed, { keepCover = true } = {}) {
   clearEdition(book);
   if (!ed) return book;
   const locked = new Set(book.locked || []);
@@ -142,7 +144,7 @@ export function setEdition(book, ed) {
   const work = {};
   for (const k of EDITION_FIELDS) {
     if (locked.has(k)) continue;
-    if ((k === 'title' || k === 'cover' || k === 'pages' || k === 'isbn') && !values[k]) continue;
+    if ((k === 'title' || k === 'pages' || k === 'isbn' || (k === 'cover' && keepCover)) && !values[k]) continue;
     if (k === 'subtitle' && !values.title) continue;
     work[k] = book[k] ?? null;
     book[k] = values[k];

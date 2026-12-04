@@ -8,6 +8,7 @@ import { progressCardHTML, mountProgressCard, finishBook, abandonBook } from '..
 import { mountReadsSection } from '../components/log.js';
 import { mountQuotes } from '../components/quotes.js';
 import { mountRelated } from '../components/related.js';
+import { editionCardHTML, bindEditionCard } from '../components/editions.js';
 import {
   heroHTML, overviewHTML, clampOverview, shelfButtonsHTML, syncShelfButtons, bindFavorite,
   copyCardHTML, bindCopyCard, reviewCardHTML, bindReview, openMoreMenu, updateHeroRing,
@@ -34,6 +35,7 @@ export async function render(root, id) {
         ${previewNoteHTML(book)}
         ${book.firstSentence ? `<blockquote class="first-line">${esc(book.firstSentence)}</blockquote>` : ''}
         ${overviewHTML(book)}
+        ${editionCardHTML(book)}
         ${factsHTML(book)}
         ${subjectsHTML(book)}
       </aside>
@@ -54,6 +56,7 @@ export async function render(root, id) {
   clampOverview(root);
   bindFavorite(root, book);
   bindCopyCard(root, book);
+  bindEditionCard(root, book, () => render(root, id));
   const flushReview = bindReview(root, book);
 
   const rerender = () => render(root, id);

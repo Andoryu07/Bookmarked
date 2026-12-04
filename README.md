@@ -13,8 +13,17 @@ features.
   search box is empty. Books Open Library doesn't know can be added manually
 - **Barcode scanner** – scan the ISBN on the back cover to find a book
   (in browsers with barcode detection, e.g. Chrome on Android)
-- **Book pages** with the cover, description, first line, subjects, editions,
-  series and the Open Library readers' rating next to yours
+- **Book pages** with the cover, description, first line, subjects, series and
+  the Open Library readers' rating next to yours
+- **Editions** – pick the edition you're actually reading (a translation, a
+  paperback, an audiobook) from every edition on Open Library, filtered by
+  language or searched by publisher, year or ISBN. The book takes that
+  edition's title, cover, page count and ISBN and keeps the original title
+  alongside; you can switch back any time
+- **Your language** – books are shown in the language you read in (set
+  automatically from the device, changeable in Settings): searching for
+  "Harry Potter" in Czech finds *Harry Potter a kámen mudrců* with its Czech
+  cover. Search, matching and sorting ignore accents, so "capek" finds Čapek
 - **Ratings** on a 1–10 scale (decimals allowed, e.g. 8.5) and a review
 - **Reading progress** – update the page (or percentage) you're on, see your
   pace and when you'll finish; currently-reading books sit at the top of the library
@@ -139,12 +148,13 @@ js/backup.js            automatic daily snapshots and backup files
 js/api.js               Open Library lookups
 js/books.js             creating and updating book records, shelves
 js/genres.js            mapping Open Library subjects to genres
+js/lang.js              the language you read in (editions, language names)
 js/stats.js             reading statistics
 js/goal.js              yearly reading goal
 js/achievements.js      achievement badges and unlock tracking
 js/goodreads.js         Goodreads CSV import
-js/components/          covers, rating input, progress, diary, quotes, shelves, scanner…
+js/components/          covers, rating input, progress, diary, quotes, editions, shelves, scanner…
 js/views/               library, search, book, author, subject, diary, to read,
                         quotes, stats, achievements, import, settings
-fonts/                  Barlow Condensed (self-hosted, SIL Open Font License)
+fonts/                  Fraunces (self-hosted, SIL Open Font License)
 ```

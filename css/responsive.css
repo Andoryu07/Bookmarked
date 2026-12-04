@@ -242,3 +242,7 @@ html, body { overflow-x: clip; }
   .toast { bottom: 28px; }
   .view { padding-bottom: 48px; }
 }
+
+@media (min-width: 1200px) {
+  .lib-links-phone { display: none; }
+}

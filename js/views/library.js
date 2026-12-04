@@ -10,6 +10,7 @@ import {
 } from '../components/libfilters.js';
 import { qaButtonsHTML, statusBadgeHTML, bindQuickActions } from '../components/quick.js';
 import { mountCurrentlyReading } from '../components/progress.js';
+import { mountLibraryAside, linksHTML } from '../components/libaside.js';
 
 const STATE_KEY = 'library-state';
 
@@ -55,7 +56,7 @@ export async function render(root) {
   state.adv = { ...emptyAdvanced(), ...state.adv };
   const save = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify({ ...state, q: '' })); } catch { /* ignore */ } };
 
-  const [allBooks, reads] = await Promise.all([db.getAll('books'), db.getAll('reads')]);
+  const [allBooks, reads, sessions] = await Promise.all([db.getAll('books'), db.getAll('reads'), db.getAll('sessions')]);
   const ctx = buildContext(reads);
   const books = allBooks.filter((x) => inLibrary(x));
   const count = (k) => books.filter(SHELVES[k].fn).length;
@@ -80,11 +81,13 @@ export async function render(root) {
     </div>
     <div class="active-filters" id="lib-active"></div>
     <div id="lib-grid"></div>
+    ${allBooks.length ? `<div class="lib-links-phone">${linksHTML(allBooks.reduce((n, b) => n + (b.quotes?.length || 0), 0))}</div>` : ''}
     </div>
     <aside class="lib-aside" id="lib-aside"></aside>
     </div>`;
 
   mountCurrentlyReading(root.querySelector('#cr-slot'), books, () => render(root));
+  mountLibraryAside(root.querySelector('#lib-aside'), { books: allBooks, reads, sessions }, () => render(root));
 
   const grid = root.querySelector('#lib-grid');
   const sortSel = root.querySelector('#lib-sort');
